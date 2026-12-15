@@ -263,13 +263,16 @@ const arMax = (list) => (list.length ? Math.max(...list) : null);
 export const arEvaluate = (hass, c, now) => {
   const t = { ...AR_THRESHOLDS, ...(c.thresholds || {}) };
   const sco = arSmartOutdoor(hass);
+  // `pm2_5` and `pm10` (#18): the names asked in the issue, kept as aliases of `outdoor_pm25` and `outdoor_pm10`.
+  const pm25Id = c.outdoor_pm25 ?? c.pm2_5;
+  const pm10Id = c.outdoor_pm10 ?? c.pm10;
   const out = {
     temperature: arNum(hass, c.outdoor_temperature) ?? sco.temperature ?? null,
     humidity: arNum(hass, c.outdoor_humidity),
     air: arNum(hass, c.air_quality) ?? sco.air ?? null,
     pollen: arPollen(hass, c.pollen),
-    pm25: arNum(hass, c.outdoor_pm25),
-    pm10: arNum(hass, c.outdoor_pm10),
+    pm25: arNum(hass, pm25Id),
+    pm10: arNum(hass, pm10Id),
     wind: arSpeed(hass, c.wind),
     gust: arSpeed(hass, c.wind_gust),
   };
@@ -279,7 +282,9 @@ export const arEvaluate = (hass, c, now) => {
   out.abs = out.temperature != null && out.humidity != null ? arAbsHumidity(out.temperature, out.humidity) : null;
   // An outdoor source set but unavailable (the rain's, weather's and lightning's states are words or times).
   const outMissing =
-    ["outdoor_temperature", "outdoor_humidity", "air_quality", "outdoor_pm25", "outdoor_pm10", "wind", "wind_gust"].some((k) => c[k] && arNum(hass, c[k]) == null) ||
+    ["outdoor_temperature", "outdoor_humidity", "air_quality", "wind", "wind_gust"].some((k) => c[k] && arNum(hass, c[k]) == null) ||
+    (pm25Id && out.pm25 == null) ||
+    (pm10Id && out.pm10 == null) ||
     (c.pollen && out.pollen == null) ||
     (c.outdoor_unsuitable && out.unsuitable == null) ||
     ["weather", "rain", "lightning"].some((k) => c[k] && ["unavailable", undefined].includes(hass.states[c[k]]?.state));

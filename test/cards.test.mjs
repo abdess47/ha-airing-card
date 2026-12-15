@@ -355,6 +355,20 @@ test("particles: a reason only when the air outside holds fewer", () => {
   assert.equal(verdict(extHass({ "sensor.out_pm25": "30" }), dusty).answer, "meh");
 });
 
+test("#18: pm2_5 and pm10 are aliases of outdoor_pm25 and outdoor_pm10", () => {
+  const hass = extHass({ "sensor.office_pm25": "30", "sensor.out_pm25": "8", "sensor.out_pm10": "50" });
+  const v = verdict(hass, { ...EXT, pm2_5: "sensor.out_pm25", pm10: "sensor.out_pm10" });
+  const canonical = verdict(hass, { ...EXT, outdoor_pm25: "sensor.out_pm25", outdoor_pm10: "sensor.out_pm10" });
+  assert.deepEqual(json(v), json(canonical));
+  assert.equal(v.outdoor.pm25, 8);
+  assert.equal(v.outdoor.pm10, 50);
+  // A missing aliased sensor is reported missing, as the canonical ones.
+  const gone = verdict(extHass({ "sensor.out_pm25": "unavailable" }), { ...EXT, pm2_5: "sensor.out_pm25" });
+  assert.equal(gone.reasons.find((r) => r.key === "r_missing").outdoors, true);
+  // The canonical name keeps winning when both are set.
+  assert.equal(verdict(hass, { ...EXT, outdoor_pm25: "sensor.out_pm25", pm2_5: "sensor.nope" }).outdoor.pm25, 8);
+});
+
 test("custom binary sensors: a room that needs air, an outdoors that forbids it", () => {
   const c = { ...CONFIG, rooms: [{ name: "Hall", needs_air: "binary_sensor.hall_air" }], outdoor_unsuitable: "binary_sensor.outside_bad" };
   assert.equal(verdict(makeHass({ "binary_sensor.hall_air": "on", "binary_sensor.outside_bad": "off" }), c).answer, "yes");
