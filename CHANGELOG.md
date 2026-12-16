@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 - 2026-12-16
+
+### Fixes
+- Outdoor PM2.5 / PM10 editors: the pickers no longer filter on `device_class` (`pm25` / `pm10`), which hid sensors without one — such as the built-in World Air Quality Index (WAQI) PM sensors — behind an empty list.
+
 ## 1.4.0 - 2026-12-15
 
 ### Features
