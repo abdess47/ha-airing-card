@@ -1,9 +1,14 @@
 # Changelog
 
+## 1.4.2 - 2026-12-16
+
+### Fixes
+- The outdoor PM2.5 and PM10 pickers now list sensors without a `device_class`, including World Air Quality Index (WAQI) sensors (#22).
+
 ## 1.4.1 - 2026-12-16
 
 ### Fixes
-- Outdoor PM2.5 / PM10 editors: the pickers no longer filter on `device_class` (`pm25` / `pm10`), which hid sensors without one — such as the built-in World Air Quality Index (WAQI) PM sensors — behind an empty list.
+- Accept `pm2_5` and `pm10` as aliases for outdoor particle sensors. The existing `outdoor_pm25` and `outdoor_pm10` settings take precedence. Unavailable sensors are reported with either spelling (#21).
 
 ## 1.4.0 - 2026-12-15
 
